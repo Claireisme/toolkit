@@ -110,7 +110,7 @@
       function li(s) { return "<li>" + esc(s) + "</li>"; }
 
       function buildCommand(result, fields) {
-        var cmd = result.command.replace("{origin}", location.origin);
+        var cmd = result.command.split("{origin}").join(location.origin);
         if (result.status !== "ready") return cmd;
         var args = [];
         fields.forEach(function (f) {
