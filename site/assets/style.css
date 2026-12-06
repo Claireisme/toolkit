@@ -57,14 +57,18 @@ main { padding-top: 16px; padding-bottom: 40px; min-height: 60vh; }
   padding: 18px; color: var(--text); transition: border-color .15s, transform .15s;
 }
 .card:hover { border-color: var(--accent); text-decoration: none; transform: translateY(-1px); }
-.card h3 { margin: 0 0 6px; font-size: 17px; }
+.card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.card h3 { margin: 0; font-size: 17px; }
+.icon { width: 40px; height: 40px; flex: none; border-radius: 10px; object-fit: contain; }
+.icon-lg { width: 48px; height: 48px; border-radius: 12px; }
 .card p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
 .tags { display: flex; gap: 6px; flex-wrap: wrap; }
 .tag { font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
 
 /* 工具页 */
 .back { font-size: 14px; }
-.tool-head h1 { margin: 10px 0 6px; font-size: 26px; }
+.tool-head .title { display: flex; align-items: center; gap: 14px; margin: 12px 0 6px; }
+.tool-head h1 { margin: 0; font-size: 26px; }
 .tool-head p { margin: 0 0 12px; color: var(--muted); }
 .features { margin: 0 0 24px; padding-left: 20px; color: var(--muted); font-size: 14px; }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }

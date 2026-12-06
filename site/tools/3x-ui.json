@@ -1,6 +1,7 @@
 {
   "id": "3x-ui",
   "name": "3x-ui 面板",
+  "icon": "assets/icons/3x-ui.png",
   "tagline": "基于 Xray 的多协议面板：网页里管理入站、用户、流量与到期，适合境外服务器。",
   "repo": "MHSanaei/3x-ui",
   "script": "https://raw.githubusercontent.com/mhsanaei/3x-ui/master/install.sh",

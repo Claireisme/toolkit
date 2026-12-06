@@ -1,6 +1,7 @@
 {
   "id": "frp",
   "name": "frp-auth 家庭内网穿透",
+  "icon": "assets/icons/frp-auth.svg",
   "tagline": "一台服务器，全家共用的 frp：每人独立账号、端口与域名隔离、流量统计、一键给家人装客户端。",
   "repo": "Claireisme/frp-auth",
   "tags": [

@@ -39,6 +39,7 @@ deploy/toolkit.caddy.tmpl  Caddy 站点配置模板
 | 字段 | 说明 |
 | --- | --- |
 | `name` / `tagline` / `tags` / `features` / `repo` | 卡片与详情页的介绍 |
+| `icon` | 可选：项目图标，放在 `site/assets/icons/`（不直接引用 GitHub 上的图片，大陆打不开），写相对路径如 `assets/icons/<id>.png` |
 | `script` | 可选：“想先看看脚本”的链接。未镜像、直接用上游脚本的工具填上游地址，默认是本站短链接 |
 | `steps` | 向导问题，按顺序显示，前一个答完才显示下一个；`when` 决定是否出现 |
 | `fields` | 可选的输入项（如域名），填写后作为 `flag 值` 追加到命令；只允许字母、数字和 `. _ @ + -` |

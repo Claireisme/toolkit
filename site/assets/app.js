@@ -35,6 +35,11 @@
   // 字段值进入 shell 命令，只允许安全字符（域名、邮箱等）
   var SAFE = /^[A-Za-z0-9][A-Za-z0-9._@+-]*$/;
 
+  // 工具图标（tools/<id>.json 的 icon，本站相对路径）；没有时不显示
+  function icon(t, cls) {
+    return t.icon ? '<img class="' + cls + '" src="' + esc(t.icon) + '" alt="" width="40" height="40" loading="lazy">' : "";
+  }
+
   function renderCatalog() {
     load("tools/index.json").then(function (idx) {
       return Promise.all(idx.tools.map(function (id) { return load("tools/" + id + ".json"); }));
@@ -43,7 +48,7 @@
       app.innerHTML =
         '<div class="grid">' +
         tools.map(function (t) {
-          return '<a class="card" href="#/t/' + esc(t.id) + '"><h3>' + esc(t.name) + "</h3><p>" + esc(t.tagline) +
+          return '<a class="card" href="#/t/' + esc(t.id) + '"><div class="card-head">' + icon(t, "icon") + "<h3>" + esc(t.name) + "</h3></div><p>" + esc(t.tagline) +
             '</p><div class="tags">' + (t.tags || []).map(function (g) { return '<span class="tag">' + esc(g) + "</span>"; }).join("") +
             "</div></a>";
         }).join("") +
@@ -58,7 +63,7 @@
       var values = {};
 
       function draw() {
-        var html = '<a class="back" href="#/">← 全部工具</a><div class="tool-head"><h1>' + esc(t.name) + "</h1><p>" +
+        var html = '<a class="back" href="#/">← 全部工具</a><div class="tool-head"><div class="title">' + icon(t, "icon icon-lg") + "<h1>" + esc(t.name) + "</h1></div><p>" +
           esc(t.tagline) + "</p></div>";
         if (t.features) html += '<ul class="features">' + t.features.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul>";
 
