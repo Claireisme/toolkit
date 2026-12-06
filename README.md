@@ -7,6 +7,7 @@
 | 工具 | 短链接 | 源码 |
 | --- | --- | --- |
 | frp-auth 家庭内网穿透 | `/frp` | [Claireisme/frp-auth](https://github.com/Claireisme/frp-auth) |
+| 3x-ui 面板 | 无（直接用官方脚本，仅境外服务器） | [MHSanaei/3x-ui](https://github.com/MHSanaei/3x-ui) |
 
 ## 结构
 
@@ -25,6 +26,8 @@ deploy/toolkit.caddy.tmpl  Caddy 站点配置模板
 
 ## 新增一个工具
 
+上游脚本写死了从 GitHub 下载（如 3x-ui）的工具不做镜像，只需第 3 步，命令直接用上游脚本，并在说明中注明大陆服务器无法使用。
+
 1. 工具仓库的 GitHub Release 中要有 `install.sh`（建议同时提供 `SHA256SUMS`，同步时会校验）。
 2. 在 `mirror.list` 加一行：`<短名> <owner/repo>`。短名就是网址：`https://本站/<短名>` 返回最新版本的 `install.sh`，其他文件在 `/dl/<短名>/latest/`。
 3. 新建 `site/tools/<短名>.json`，并把短名加进 `site/tools/index.json`。
@@ -36,6 +39,7 @@ deploy/toolkit.caddy.tmpl  Caddy 站点配置模板
 | 字段 | 说明 |
 | --- | --- |
 | `name` / `tagline` / `tags` / `features` / `repo` | 卡片与详情页的介绍 |
+| `script` | 可选：“想先看看脚本”的链接。未镜像、直接用上游脚本的工具填上游地址，默认是本站短链接 |
 | `steps` | 向导问题，按顺序显示，前一个答完才显示下一个；`when` 决定是否出现 |
 | `fields` | 可选的输入项（如域名），填写后作为 `flag 值` 追加到命令；只允许字母、数字和 `. _ @ + -` |
 | `results` | 按 `when` 匹配回答，第一个匹配的结果生效：`command`（`{origin}` 换成本站地址）、`status`（`ready` 可用 / `soon` 开发中）、`before` / `after` 安装前后的说明、`yesFlag`（全部字段都填写时追加，跳过询问） |

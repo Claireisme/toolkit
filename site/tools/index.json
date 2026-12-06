@@ -1,3 +1,1 @@
-{
-  "tools": ["frp"]
-}
+{"tools": ["frp", "3x-ui"]}

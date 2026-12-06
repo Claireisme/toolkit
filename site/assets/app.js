@@ -99,8 +99,10 @@
             if (result.after) html += "<div><h4>安装后</h4><ol>" + result.after.map(li).join("") + "</ol></div>";
             html += "</div>";
           }
-          html += '<p class="links">想先看看脚本：<a href="' + esc(location.origin) + "/" + esc(t.id) + '" target="_blank" rel="noopener">' +
-            esc(location.origin) + "/" + esc(t.id) + "</a>" + (t.repo ? ' · 源码：<a href="https://github.com/' + esc(t.repo) +
+          // script：脚本地址（未镜像、直接用上游脚本的工具），默认是本站短链接
+          var script = t.script || location.origin + "/" + t.id;
+          html += '<p class="links">想先看看脚本：<a href="' + esc(script) + '" target="_blank" rel="noopener">' +
+            esc(script.replace(/^https:\/\//, "")) + "</a>" + (t.repo ? ' · 源码：<a href="https://github.com/' + esc(t.repo) +
             '" target="_blank" rel="noopener">github.com/' + esc(t.repo) + "</a>" : "") + "</p></section>";
         }
         app.innerHTML = html;

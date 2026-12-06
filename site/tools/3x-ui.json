@@ -1,0 +1,74 @@
+{
+  "id": "3x-ui",
+  "name": "3x-ui 面板",
+  "tagline": "基于 Xray 的多协议面板：网页里管理入站、用户、流量与到期，适合境外服务器。",
+  "repo": "MHSanaei/3x-ui",
+  "script": "https://raw.githubusercontent.com/mhsanaei/3x-ui/master/install.sh",
+  "tags": [
+    "Xray",
+    "面板",
+    "境外服务器"
+  ],
+  "features": [
+    "支持 VLESS（含 Reality）、VMess、Trojan、Shadowsocks 等协议",
+    "网页面板管理入站与客户端：流量统计、限额、到期时间",
+    "可为域名或服务器 IP 自动申请 SSL 证书",
+    "安装官方最新版，安装包按官方 SHA256 校验；之后用 x-ui 命令管理"
+  ],
+  "steps": [
+    {
+      "id": "mode",
+      "question": "怎么安装？",
+      "options": [
+        {
+          "value": "interactive",
+          "label": "交互安装（推荐）",
+          "hint": "安装时自己选面板端口，可顺便配置 SSL 证书"
+        },
+        {
+          "value": "auto",
+          "label": "全自动安装",
+          "hint": "不问任何问题：随机端口与账号密码，面板先用 HTTP"
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "when": {
+        "mode": "interactive"
+      },
+      "status": "ready",
+      "command": "bash <(curl -Ls https://raw.githubusercontent.com/mhsanaei/3x-ui/master/install.sh)",
+      "before": [
+        "境外 Linux 服务器（Ubuntu、Debian、CentOS / Rocky / AlmaLinux、Fedora、Arch、Alpine 等），用 root 登录",
+        "安装包和脚本直接从 GitHub 下载，大陆服务器无法使用",
+        "想用域名证书：先把域名解析到服务器，并确保 80 端口可从公网访问；没有域名也可以为服务器 IP 申请证书"
+      ],
+      "after": [
+        "安装结束时会显示面板地址（含随机路径）、用户名和密码，请保存；忘了可执行 x-ui settings 查看",
+        "在云服务商的安全组放行面板端口，以及之后添加的入站端口",
+        "登录面板后先修改用户名和密码",
+        "日常管理执行 x-ui 打开菜单：重启、查看日志、更新（x-ui update）、卸载等"
+      ]
+    },
+    {
+      "when": {
+        "mode": "auto"
+      },
+      "status": "ready",
+      "command": "curl -Ls https://raw.githubusercontent.com/mhsanaei/3x-ui/master/install.sh | bash",
+      "before": [
+        "境外 Linux 服务器（Ubuntu、Debian、CentOS / Rocky / AlmaLinux、Fedora、Arch、Alpine 等），用 root 登录",
+        "安装包和脚本直接从 GitHub 下载，大陆服务器无法使用",
+        "适合脚本化部署：端口、面板路径、用户名、密码全部随机生成，不配置 SSL"
+      ],
+      "after": [
+        "查看面板地址与账号密码：cat /etc/x-ui/install-result.env（或 x-ui settings）",
+        "在云服务商的安全组放行面板端口，以及之后添加的入站端口",
+        "面板此时是 HTTP：建议执行 x-ui 打开菜单配置 SSL 证书后再登录，并修改用户名和密码",
+        "日常管理执行 x-ui 打开菜单：重启、查看日志、更新（x-ui update）、卸载等"
+      ]
+    }
+  ]
+}
