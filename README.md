@@ -42,7 +42,10 @@ deploy/toolkit.caddy.tmpl  Caddy 站点配置模板
 
 ## 部署
 
-网站复用 frp-auth 套装里的 Caddy（自动 HTTPS）。在已安装 frp-auth 的服务器上，先把域名解析到服务器，再执行：
+先把域名解析到服务器，再在服务器上用 root 执行下面的命令。HTTPS 证书由 Caddy 自动申请，脚本会自动选择部署方式：
+
+- 本机已安装 frp-auth：复用 frp-auth 自带的 Caddy，不另占 80/443 端口。
+- 本机没有 frp-auth：从系统软件源安装 Caddy（Debian / Ubuntu），需要 80/443 端口空闲。
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Claireisme/toolkit/main/deploy/setup.sh | sh -s -- --domain tools.example.com

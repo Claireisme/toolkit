@@ -1,7 +1,9 @@
 #!/bin/sh
-# 在已安装 frp-auth 的服务器上部署工具箱网站（一次性，root 运行）：
+# 部署工具箱网站（一次性，root 运行）：
 #   sh setup.sh --domain tools.example.com
-# 复用 frp-auth 套装里的 Caddy：站点配置放进 <frp-auth>/caddy/sites/，网站文件放进 <frp-auth>/caddy/srv/toolkit/。
+# 两种方式，自动选择：
+#   - 本机已安装 frp-auth：复用其 Caddy，站点配置放进 <frp-auth>/caddy/sites/，网站文件放进 <frp-auth>/caddy/srv/toolkit/
+#   - 未安装 frp-auth：用系统软件源安装 Caddy（systemd 服务），站点配置放进 /etc/caddy/sites/，网站文件放进 /var/www/toolkit/
 # 之后由 systemd 定时器每 10 分钟同步一次（网站内容 + 各工具 Release 镜像）。
 set -eu
 
@@ -22,8 +24,21 @@ die() { printf '\033[1;31m错误：\033[0m %s\n' "$*" >&2; exit 1; }
 [ "$(id -u)" = 0 ] || die "请用 root 运行"
 [ -n "$DOMAIN" ] || die "用法：sh setup.sh --domain tools.example.com"
 echo "$DOMAIN" | grep -Eq '^[a-z0-9.-]+\.[a-z]{2,}$' || die "域名格式不对：$DOMAIN"
-[ -f "$FRPAUTH_DIR/.env" ] || die "未在 $FRPAUTH_DIR 找到 frp-auth（--frpauth-dir 指定）"
-command -v git >/dev/null 2>&1 || { apt-get update -qq && apt-get install -y -qq git >/dev/null; }
+if [ -f "$FRPAUTH_DIR/.env" ]; then MODE=frpauth; else MODE=standalone; fi
+need_pkgs=""
+command -v git >/dev/null 2>&1 || need_pkgs="$need_pkgs git"
+command -v curl >/dev/null 2>&1 || need_pkgs="$need_pkgs curl"
+[ "$MODE" = frpauth ] || command -v caddy >/dev/null 2>&1 || need_pkgs="$need_pkgs caddy"
+if [ -n "$need_pkgs" ]; then
+	command -v apt-get >/dev/null 2>&1 || die "请先手工安装：$need_pkgs（目前只支持 Debian / Ubuntu 自动安装）"
+	if [ "$MODE" = standalone ] && ! command -v caddy >/dev/null 2>&1; then
+		# 80/443 被占用时 Caddy 无法申请证书
+		busy="$(ss -Hltn 2>/dev/null | awk '{print $4}' | grep -E ':(80|443)$' || true)"
+		[ -z "$busy" ] || die "80/443 端口已被占用（$(echo $busy)），请先停掉占用的程序"
+	fi
+	say "安装：$need_pkgs"
+	apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq $need_pkgs >/dev/null
+fi
 
 # 1. 代码
 if [ -d "$TOOLKIT_DIR/repo/.git" ]; then
@@ -34,19 +49,22 @@ else
 fi
 say "代码：$TOOLKIT_DIR/repo"
 
-# 2. 接入 frp-auth 的 Caddy：Caddyfile 导入 sites 目录，容器挂载 sites 与 srv（新版 frp-auth 已自带，旧版补上）
-cd "$FRPAUTH_DIR"
-mkdir -p caddy/sites caddy/srv/toolkit
-if ! grep -q '^import /etc/caddy/sites/\*\.caddy' Caddyfile; then
-	printf '\n# 同一台服务器上的其他站点（每个站点一个 .caddy 文件）\nimport /etc/caddy/sites/*.caddy\n' >>Caddyfile
-	say "Caddyfile 已加入 import /etc/caddy/sites/*.caddy"
-fi
-if ! grep -q 'caddy/sites' docker-compose.yml; then
-	if [ -f docker-compose.override.yml ]; then
-		grep -q 'caddy/sites' docker-compose.override.yml ||
-			die "已有 docker-compose.override.yml：请手工在 caddy 服务下加入卷 ./caddy/sites:/etc/caddy/sites:ro 与 ./caddy/srv:/srv:ro 后重试"
-	else
-		cat >docker-compose.override.yml <<'EOF'
+# 2. Caddy 站点
+if [ "$MODE" = frpauth ]; then
+	# 接入 frp-auth 的 Caddy：Caddyfile 导入 sites 目录，容器挂载 sites 与 srv（新版 frp-auth 已自带，旧版补上）
+	say "检测到 frp-auth（$FRPAUTH_DIR），复用其 Caddy"
+	cd "$FRPAUTH_DIR"
+	mkdir -p caddy/sites caddy/srv/toolkit
+	if ! grep -q '^import /etc/caddy/sites/\*\.caddy' Caddyfile; then
+		printf '\n# 同一台服务器上的其他站点（每个站点一个 .caddy 文件）\nimport /etc/caddy/sites/*.caddy\n' >>Caddyfile
+		say "Caddyfile 已加入 import /etc/caddy/sites/*.caddy"
+	fi
+	if ! grep -q 'caddy/sites' docker-compose.yml; then
+		if [ -f docker-compose.override.yml ]; then
+			grep -q 'caddy/sites' docker-compose.override.yml ||
+				die "已有 docker-compose.override.yml：请手工在 caddy 服务下加入卷 ./caddy/sites:/etc/caddy/sites:ro 与 ./caddy/srv:/srv:ro 后重试"
+		else
+			cat >docker-compose.override.yml <<'EOF'
 # 由工具箱 setup.sh 生成：让 frp-auth 套装的 Caddy 同时服务其他站点
 services:
   caddy:
@@ -54,15 +72,29 @@ services:
       - ./caddy/sites:/etc/caddy/sites:ro
       - ./caddy/srv:/srv:ro
 EOF
-		say "已生成 docker-compose.override.yml（挂载 caddy/sites 与 caddy/srv）"
+			say "已生成 docker-compose.override.yml（挂载 caddy/sites 与 caddy/srv）"
+		fi
 	fi
+	SITES_DIR="$FRPAUTH_DIR/caddy/sites" WWW_HOST="$FRPAUTH_DIR/caddy/srv/toolkit" WWW_CADDY=/srv/toolkit
+else
+	say "未检测到 frp-auth，使用独立的 Caddy（systemd 服务 caddy）"
+	mkdir -p /etc/caddy/sites /var/www/toolkit
+	CF=/etc/caddy/Caddyfile
+	# 软件包自带的示例 Caddyfile（:80 演示页）直接替换；已有自定义配置则只追加 import
+	if [ ! -f "$CF" ] || grep -q '/usr/share/caddy' "$CF"; then
+		[ ! -f "$CF" ] || cp "$CF" "$CF.orig"
+		printf '# 每个站点一个 .caddy 文件放进 /etc/caddy/sites/\nimport /etc/caddy/sites/*.caddy\n' >"$CF"
+	elif ! grep -q '^import /etc/caddy/sites/\*\.caddy' "$CF"; then
+		printf '\n# 每个站点一个 .caddy 文件放进 /etc/caddy/sites/\nimport /etc/caddy/sites/*.caddy\n' >>"$CF"
+	fi
+	SITES_DIR=/etc/caddy/sites WWW_HOST=/var/www/toolkit WWW_CADDY=/var/www/toolkit
 fi
-sed -e "s|__DOMAIN__|$DOMAIN|g" -e "s|__WWW__|/srv/toolkit|g" "$TOOLKIT_DIR/repo/deploy/toolkit.caddy.tmpl" >caddy/sites/toolkit.caddy
+sed -e "s|__DOMAIN__|$DOMAIN|g" -e "s|__WWW__|$WWW_CADDY|g" "$TOOLKIT_DIR/repo/deploy/toolkit.caddy.tmpl" >"$SITES_DIR/toolkit.caddy"
 
 # 3. 定时同步
 cat >/etc/default/toolkit <<EOF
 TOOLKIT_DIR=$TOOLKIT_DIR
-TOOLKIT_WWW=$FRPAUTH_DIR/caddy/srv/toolkit
+TOOLKIT_WWW=$WWW_HOST
 EOF
 cat >/etc/systemd/system/toolkit-sync.service <<EOF
 [Unit]
@@ -92,7 +124,13 @@ say "首次同步（下载各工具的发布文件）"
 systemctl start toolkit-sync.service
 journalctl -u toolkit-sync.service -n 5 --no-pager -o cat || true
 
-# 4. 让 Caddy 加载新挂载与站点
-frpauth start >/dev/null
-docker exec frp-auth-caddy-1 caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 || true
+# 4. 让 Caddy 加载新站点
+if [ "$MODE" = frpauth ]; then
+	frpauth start >/dev/null
+	docker exec frp-auth-caddy-1 caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 || true
+else
+	caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 || die "Caddy 配置校验失败：caddy validate --config /etc/caddy/Caddyfile"
+	systemctl enable caddy >/dev/null 2>&1 || true
+	systemctl reload-or-restart caddy
+fi
 say "完成：https://$DOMAIN （首次访问时自动申请证书，请先把 $DOMAIN 解析到本机）"
