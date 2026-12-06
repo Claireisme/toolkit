@@ -14,13 +14,32 @@ KEEP=3
 log() { printf '%s %s\n' "$(date '+%F %T')" "$*"; }
 
 # ---------- 1. 网站 ----------
-git -C "$REPO_DIR" pull -q --ff-only
+# 逐项替换 site/ 下的内容，不整体替换 site 目录：宝塔等面板会在网站运行目录放置不可删除的
+# .user.ini（chattr +i）。以 . 开头的文件不来自本仓库，一律不动。
+publish_site() {
+	git -C "$REPO_DIR" pull -q --ff-only || return 1
+	mkdir -p "$WWW/site"
+	rm -rf "$WWW/site.new"
+	cp -R "$REPO_DIR/site" "$WWW/site.new" || return 1
+	for p in "$WWW/site.new"/*; do
+		[ -e "$p" ] || continue
+		n="$(basename "$p")"
+		rm -rf "$WWW/site/$n.old"
+		if [ -e "$WWW/site/$n" ]; then mv "$WWW/site/$n" "$WWW/site/$n.old"; fi
+		mv "$p" "$WWW/site/$n" || return 1
+		rm -rf "$WWW/site/$n.old"
+	done
+	# 仓库中已删除的条目
+	for p in "$WWW/site"/*; do
+		[ -e "$p" ] || continue
+		[ -e "$REPO_DIR/site/$(basename "$p")" ] || rm -rf "$p"
+	done
+	rm -rf "$WWW/site.new"
+}
 mkdir -p "$WWW/dl"
-rm -rf "$WWW/site.new"
-cp -R "$REPO_DIR/site" "$WWW/site.new"
-if [ -d "$WWW/site" ]; then mv "$WWW/site" "$WWW/site.old"; fi
-mv "$WWW/site.new" "$WWW/site"
-rm -rf "$WWW/site.old"
+# 网站更新失败不影响下面的发布文件同步
+SITE_OK=1
+publish_site || { SITE_OK=0; log "网站更新失败"; }
 
 # ---------- 2. 镜像各工具的 Release ----------
 sha256() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$@"; else shasum -a 256 "$@"; fi; }
@@ -56,3 +75,4 @@ grep -v '^[[:space:]]*\(#\|$\)' "$REPO_DIR/mirror.list" | while read -r name rep
 	case "$name" in *[!a-z0-9-]* | "") log "mirror.list 中的短名无效：$name"; continue ;; esac
 	mirror "$name" "$repo"
 done
+[ "$SITE_OK" = 1 ]
