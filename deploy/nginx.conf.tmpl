@@ -1,0 +1,14 @@
+# 工具箱网站的 nginx 规则（放在该站点的 server 块内；宝塔面板：网站 → 设置 → 伪静态）
+# 前提：网站根目录（root）指向 __WWW__/site
+
+# 发布文件镜像：/dl/<短名>/<版本>/...，.sh 按纯文本返回，不缓存
+location ^~ /dl/ {
+    root __WWW__;
+    default_type application/octet-stream;
+    types { text/plain sh; }
+    charset utf-8;
+    add_header Cache-Control "no-cache";
+}
+
+# 短链接：/<短名> → 该工具最新版本的 install.sh
+rewrite ^/([a-z0-9-]+)/?$ /dl/$1/latest/install.sh last;

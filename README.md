@@ -46,6 +46,7 @@ deploy/toolkit.caddy.tmpl  Caddy 站点配置模板
 
 - 本机已安装 frp-auth：复用 frp-auth 自带的 Caddy，不另占 80/443 端口。
 - 本机没有 frp-auth：从系统软件源安装 Caddy（Debian / Ubuntu），需要 80/443 端口空闲。
+- 已有网站服务器（如宝塔面板的 nginx）：加 `--www <目录>`，脚本只把文件同步到该目录，并打印需要加入的 nginx 规则（模板见 `deploy/nginx.conf.tmpl`）。网站根目录指向 `<目录>/site`，HTTPS 由现有服务器负责。
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Claireisme/toolkit/main/deploy/setup.sh | sh -s -- --domain tools.example.com
