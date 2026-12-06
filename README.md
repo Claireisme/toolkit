@@ -29,6 +29,8 @@ deploy/toolkit.caddy.tmpl  Caddy 站点配置模板
 2. 在 `mirror.list` 加一行：`<短名> <owner/repo>`。短名就是网址：`https://本站/<短名>` 返回最新版本的 `install.sh`，其他文件在 `/dl/<短名>/latest/`。
 3. 新建 `site/tools/<短名>.json`，并把短名加进 `site/tools/index.json`。
 
+改了 `site/assets/` 下的文件时，把 `site/index.html` 中引用它的 `?v=` 版本号加 1：宝塔等面板的 nginx 默认让浏览器缓存 js / css 12 小时。
+
 `tools/<id>.json` 的字段：
 
 | 字段 | 说明 |
