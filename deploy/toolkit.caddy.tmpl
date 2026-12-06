@@ -1,0 +1,20 @@
+# 工具箱网站（由 deploy/setup.sh 生成到 Caddy 的 sites 目录）
+__DOMAIN__ {
+	encode gzip
+
+	# 短链接：/<短名> → 该工具最新版本的 install.sh
+	@short path_regexp short ^/([a-z0-9-]+)/?$
+	rewrite @short /dl/{re.short.1}/latest/install.sh
+
+	handle /dl/* {
+		root * __WWW__
+		@sh path *.sh
+		header @sh Content-Type "text/plain; charset=utf-8"
+		header Cache-Control "no-cache"
+		file_server
+	}
+	handle {
+		root * __WWW__/site
+		file_server
+	}
+}

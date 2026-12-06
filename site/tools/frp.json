@@ -1,0 +1,66 @@
+{
+  "id": "frp",
+  "name": "frp-auth 家庭内网穿透",
+  "tagline": "一台服务器，全家共用的 frp：每人独立账号、端口与域名隔离、流量统计、一键给家人装客户端。",
+  "repo": "Claireisme/frp-auth",
+  "tags": ["内网穿透", "frp", "Docker"],
+  "features": [
+    "官方 frps + 管理面板 + 自动 HTTPS，一条命令装好",
+    "家人各自账号：端口段、子域名互不干扰，可禁用、限速、设流量配额",
+    "给家人发一条安装命令（或 Windows 安装包）即可装好 frpc",
+    "升级失败自动回退，数据每日自动备份"
+  ],
+  "steps": [
+    {
+      "id": "region",
+      "question": "服务器在哪里？",
+      "options": [
+        { "value": "overseas", "label": "境外（含香港）", "hint": "无需备案，推荐" },
+        { "value": "cn", "label": "中国大陆", "hint": "80 / 443 端口需要备案域名" }
+      ]
+    },
+    {
+      "id": "access",
+      "when": { "region": "cn" },
+      "question": "有已备案的域名吗？",
+      "options": [
+        { "value": "domain", "label": "有备案域名", "hint": "域名模式：管理面板和家人的网页都走 HTTPS 域名" },
+        { "value": "ip", "label": "没有，用 IP + 端口", "hint": "家人的服务通过 IP:端口 访问，不提供子域名网页" }
+      ]
+    }
+  ],
+  "fields": [
+    { "id": "domain", "flag": "--domain", "label": "主域名", "placeholder": "example.com", "when": { "access": "!ip" }, "help": "自动推导 frp.、panel.、*.home. 三个子域名。留空则安装时询问。" },
+    { "id": "email", "flag": "--email", "label": "证书邮箱", "placeholder": "you@example.com", "when": { "access": "!ip" }, "help": "Let's Encrypt 证书到期提醒用。留空则安装时询问。" }
+  ],
+  "results": [
+    {
+      "when": { "region": "overseas" },
+      "status": "ready",
+      "command": "curl -fsSL {origin}/frp | sh",
+      "yesFlag": "--yes",
+      "before": [
+        "Linux 服务器（Ubuntu 22.04 / 24.04、Debian 12），1 核 512MB 以上，amd64 或 arm64，用 root 登录",
+        "在域名服务商处添加三条 A 记录指向服务器：frp.你的域名、panel.你的域名、*.home.你的域名"
+      ],
+      "after": [
+        "在云服务商的安全组放行：TCP 7000、80、443，TCP + UDP 10000-19999（不要放行 8080、7200、7300、7500）",
+        "打开安装结束时显示的面板地址，输入一次性设置码，设置管理员密码",
+        "给每位家人创建用户，在「客户端配置」里生成一次性安装命令发给他们",
+        "日常管理用 frpauth 命令：status / backup / upgrade（失败自动回退）"
+      ]
+    },
+    {
+      "when": { "region": "cn", "access": "domain" },
+      "status": "soon",
+      "command": "curl -fsSL {origin}/frp | sh -s -- --region cn",
+      "note": "大陆服务器访问不了 GitHub、Docker Hub，正在适配：安装包从本站下载、Docker 走国内软件源。"
+    },
+    {
+      "when": { "region": "cn", "access": "ip" },
+      "status": "soon",
+      "command": "curl -fsSL {origin}/frp | sh -s -- --region cn --mode ip",
+      "note": "IP + 端口模式开发中：管理面板用自签证书 + 指纹校验，家人通过 IP:端口 访问自己的服务。"
+    }
+  ]
+}

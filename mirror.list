@@ -1,0 +1,3 @@
+# 需要镜像到本站的工具：<短名> <GitHub 仓库>
+# 短名即网址：https://本站/<短名> 返回该工具最新版本的 install.sh，文件在 /dl/<短名>/latest/
+frp Claireisme/frp-auth
