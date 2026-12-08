@@ -1,0 +1,98 @@
+{
+  "id": "aliyun-clean",
+  "name": "阿里云探针清理",
+  "icon": "assets/icons/aliyun-clean.svg",
+  "tagline": "一键停止并卸载阿里云服务器预装的云监控与云盾（安骑士）探针。仅用于你自己的服务器。",
+  "repo": "Claireisme/toolkit",
+  "script": "https://tools.520.ie/scripts/clean-aliyun.sh",
+  "tags": [
+    "阿里云",
+    "清理",
+    "运维"
+  ],
+  "features": [
+    "停止并卸载云监控 CloudMonitor（CmsGoAgent / argusagent）",
+    "停止并卸载云盾 / 安骑士 Aegis（AliYunDun 等）",
+    "可重复执行；只清理这两类探针，不动云助手等管理组件",
+    "脚本只访问阿里云官方地址，适合大陆服务器"
+  ],
+  "steps": [
+    {
+      "id": "scope",
+      "question": "清理哪些探针？",
+      "options": [
+        {
+          "value": "all",
+          "label": "两个都清理（推荐）",
+          "hint": "云监控 + 云盾 / 安骑士"
+        },
+        {
+          "value": "cms",
+          "label": "只清云监控",
+          "hint": "保留云盾主机防护"
+        },
+        {
+          "value": "aegis",
+          "label": "只清云盾 / 安骑士",
+          "hint": "保留云监控"
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "when": {
+        "scope": "all"
+      },
+      "status": "ready",
+      "command": "curl -fsSL {origin}/scripts/clean-aliyun.sh | sh",
+      "before": [
+        "阿里云 Linux 服务器，用 root 登录（脚本只访问阿里云官方地址，适合大陆服务器）",
+        "仅用于你自己拥有的服务器",
+        "卸载后将失去阿里云控制台的主机监控与云盾（云安全中心）主机防护，确认不再需要再执行",
+        "不会卸载云助手（aliyun-service）：控制台的「发送命令」等功能仍可用"
+      ],
+      "after": [
+        "到阿里云控制台确认对应插件显示为「未安装 / 离线」",
+        "如需恢复：在控制台重新安装云监控插件、在云安全中心重新安装 Agent 即可",
+        "脚本可重复执行；重装系统后需重新运行"
+      ]
+    },
+    {
+      "when": {
+        "scope": "cms"
+      },
+      "status": "ready",
+      "command": "curl -fsSL {origin}/scripts/clean-aliyun.sh | sh -s -- cms",
+      "before": [
+        "阿里云 Linux 服务器，用 root 登录（脚本只访问阿里云官方地址，适合大陆服务器）",
+        "仅用于你自己拥有的服务器",
+        "卸载后将失去阿里云控制台的主机监控与云盾（云安全中心）主机防护，确认不再需要再执行",
+        "不会卸载云助手（aliyun-service）：控制台的「发送命令」等功能仍可用"
+      ],
+      "after": [
+        "到阿里云控制台确认对应插件显示为「未安装 / 离线」",
+        "如需恢复：在控制台重新安装云监控插件、在云安全中心重新安装 Agent 即可",
+        "脚本可重复执行；重装系统后需重新运行"
+      ]
+    },
+    {
+      "when": {
+        "scope": "aegis"
+      },
+      "status": "ready",
+      "command": "curl -fsSL {origin}/scripts/clean-aliyun.sh | sh -s -- aegis",
+      "before": [
+        "阿里云 Linux 服务器，用 root 登录（脚本只访问阿里云官方地址，适合大陆服务器）",
+        "仅用于你自己拥有的服务器",
+        "卸载后将失去阿里云控制台的主机监控与云盾（云安全中心）主机防护，确认不再需要再执行",
+        "不会卸载云助手（aliyun-service）：控制台的「发送命令」等功能仍可用"
+      ],
+      "after": [
+        "到阿里云控制台确认对应插件显示为「未安装 / 离线」",
+        "如需恢复：在控制台重新安装云监控插件、在云安全中心重新安装 Agent 即可",
+        "脚本可重复执行；重装系统后需重新运行"
+      ]
+    }
+  ]
+}

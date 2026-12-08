@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | frp-auth 家庭内网穿透 | `/frp` | [Claireisme/frp-auth](https://github.com/Claireisme/frp-auth) |
 | 3x-ui 面板 | 无（直接用官方脚本，仅境外服务器） | [MHSanaei/3x-ui](https://github.com/MHSanaei/3x-ui) |
+| 阿里云探针清理 | `/scripts/clean-aliyun.sh` | 本仓库脚本 |
 
 ## 结构
 
